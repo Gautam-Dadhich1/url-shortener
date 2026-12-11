@@ -1,0 +1,14 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image and run unit tests
+        run: docker build -t shortener .
+      - name: Smoke test
+        run: |
+          docker compose up -d --wait
+          code=$(curl -sf --retry 10 --retry-all-errors -d https://example.com localhost:8080/shorten)
+          curl -si localhost:8080/$code | grep -i '^location: https://example.com'
