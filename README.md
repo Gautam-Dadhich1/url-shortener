@@ -21,3 +21,17 @@ Settings: `MYSQL_HOST/PORT/USER/PASSWORD/DATABASE`, `REDIS_HOST/PORT`, `PORT`, `
 
 ## Load test
     k6 run loadtest/redirect.js
+
+## Benchmark (5M URLs)
+Seed an empty table with `mysql < loadtest/seed.sql`, then `k6 run loadtest/redirect_seeded.js`.
+Results on one Mac (app, MySQL, Redis and k6 together), 50 virtual users, 30s:
+
+| Traffic | Redis | req/s | avg | p95 |
+|---|---|---|---|---|
+| 80% to 10K hot links | off | 31.0K | 1.40 ms | 4.30 ms |
+| 80% to 10K hot links | on | 28.7K | 1.59 ms | 3.99 ms |
+| uniform | off | 24.1K | 1.82 ms | 5.61 ms |
+| uniform | on | 13.4K | 3.43 ms | 8.59 ms |
+
+Redis did not speed up this setup: a primary-key lookup in a local MySQL is already fast,
+and a miss costs two extra round trips.
